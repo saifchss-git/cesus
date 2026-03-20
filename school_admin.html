@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambridge HSS - Admin Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans pb-20">
+
+    <nav class="bg-blue-900 text-white p-5 shadow-xl sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold tracking-widest uppercase">Cambridge HSS</h1>
+                <p class="text-xs text-blue-300">Uch Sharif | EMIS: 312106616</p>
+            </div>
+            <i class="fas fa-graduation-cap text-3xl opacity-50"></i>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 max-w-4xl">
+        
+        <section id="dashboard" class="space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">School Overview</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-t-4 border-blue-600">
+                    <p class="text-xs text-gray-500 font-bold uppercase">Students</p>
+                    <p class="text-4xl font-black text-blue-900" id="dashTotalStudents">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-t-4 border-green-500">
+                    <p class="text-xs text-gray-500 font-bold uppercase">Fees Recieved</p>
+                    <p class="text-4xl font-black text-green-600" id="dashTotalFees">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="fees" class="hidden space-y-6">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">Fee Collection</h2>
+            
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 mb-4">
+                <p class="text-sm text-blue-800 font-medium italic text-center">
+                    "Select a student from the list below to mark their monthly fee as paid."
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-100 text-gray-600 text-sm">
+                        <tr>
+                            <th class="p-4">Student Name</th>
+                            <th class="p-4">Monthly Fee</th>
+                            <th class="p-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feeTableBody" class="divide-y">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="students" class="hidden space-y-4">
+            <h2 class="text-2xl font-bold text-gray-800 border-b pb-2">New Enrollment</h2>
+            <form id="studentForm" class="bg-white p-6 rounded-2xl shadow-lg space-y-4">
+                <input type="text" id="stdName" placeholder="Full Name" class="w-full p-4 border-2 border-gray-100 rounded-xl focus:border-blue-500 outline-none transition">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" id="stdClass" placeholder="Class" class="p-4 border-2 border-gray-100 rounded-xl outline-none">
+                    <input type="number" id="stdFee" placeholder="Monthly Fee (Rs)" class="p-4 border-2 border-gray-100 rounded-xl outline-none">
+                </div>
+                <button type="submit" class="w-full bg-blue-900 text-white font-black py-4 rounded-xl shadow-lg hover:bg-blue-800 uppercase tracking-widest">Add Student</button>
+            </form>
+        </section>
+
+    </main>
+
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-3 shadow-2xl">
+        <button onclick="showSection('dashboard')" class="flex flex-col items-center text-blue-900">
+            <i class="fas fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold">HOME</span>
+        </button>
+        <button onclick="showSection('students')" class="flex flex-col items-center text-gray-400 hover:text-blue-900">
+            <i class="fas fa-user-plus text-xl"></i>
+            <span class="text-[10px] font-bold">ADD STD</span>
+        </button>
+        <button onclick="showSection('fees')" class="flex flex-col items-center text-gray-400 hover:text-blue-900">
+            <i class="fas fa-money-check-alt text-xl"></i>
+            <span class="text-[10px] font-bold">FEES</span>
+        </button>
+    </div>
+
+    <script>
+        let students = [];
+        let totalFeesCollected = 0;
+
+        function showSection(id) {
+            ['dashboard', 'students', 'fees'].forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('stdName').value;
+            const cls = document.getElementById('stdClass').value;
+            const fee = parseInt(document.getElementById('stdFee').value);
+            
+            if(name && cls && fee) {
+                students.push({ name, cls, fee, paid: false });
+                render();
+                this.reset();
+                showSection('dashboard');
+            }
+        });
+
+        function markPaid(index) {
+            if(!students[index].paid) {
+                students[index].paid = true;
+                totalFeesCollected += students[index].fee;
+                render();
+            }
+        }
+
+        function render() {
+            document.getElementById('dashTotalStudents').innerText = students.length;
+            document.getElementById('dashTotalFees').innerText = "Rs. " + totalFeesCollected;
+
+            const feeBody = document.getElementById('feeTableBody');
+            feeBody.innerHTML = students.map((s, i) => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-4 font-bold text-gray-700">${s.name}<br><span class="text-xs font-normal text-gray-400">${s.cls}</span></td>
+                    <td class="p-4 font-mono text-blue-700">Rs. ${s.fee}</td>
+                    <td class="p-4 text-center">
+                        ${s.paid ? 
+                            '<span class="text-green-600 font-bold"><i class="fas fa-check-circle"></i> Paid</span>' : 
+                            `<button onclick="markPaid(${i})" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-bold hover:bg-blue-200">PAY NOW</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
